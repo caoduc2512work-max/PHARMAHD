@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PharmaHD - Quản Lý Sổ Sách Nhà Thuốc</title>
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 mx-4 mt-4 shadow-sm">
+    <div class="flex items-start gap-3">
+        <div class="text-blue-500 mt-0.5">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        </div>
+        
+        <div>
+            <h2 class="text-base font-bold text-blue-800 mb-1">
+                👋 Xin chào các bạn, đây là web Pharma HD.
+            </h2>
+            <p class="text-sm text-slate-700 leading-relaxed text-justify">
+                Web này mình tạo ra để giúp mọi người dễ dàng tra được thuốc trong toa thuộc loại thuốc gì để có thể cung ứng đúng thuốc cho bệnh nhân, đồng thời giúp mọi người quản lý kho thuốc dễ dàng hơn.
+            </p>
+        </div>
+    </div>
+</div>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; padding-bottom: 70px; }
+        @media (min-width: 768px) { body { padding-bottom: 0; } }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div class="flex h-screen overflow-hidden">
+        <div class="w-64 bg-slate-900 text-white flex flex-col justify-between hidden md:flex shrink-0">
+            <div>
+                <div class="p-5 flex items-center gap-3 border-b border-slate-800">
+                    <div class="bg-blue-600 p-2 rounded-lg text-white shadow-lg">
+                        <i class="fa-solid fa-file-medical text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg leading-none text-blue-400">PharmaHD</h1>
+                        <span class="text-[10px] text-slate-400">Hệ thống sổ sách thông minh</span>
+                    </div>
+                </div>
+                
+                <nav class="p-4 space-y-1">
+                    <button onclick="switchTab('dashboard')" id="pc-btn-dashboard" class="nav-btn-pc w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition bg-blue-600 text-white">
+                        <i class="fa-solid fa-laptop-medical w-5"></i> PharmaHD Dashboard
+                    </button>
+                    <div class="pt-4 pb-1 px-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Sổ Sách Điện Tử</div>
+                    <button onclick="switchTab('ke-don')" id="pc-btn-ke-don" class="nav-btn-pc w-full flex items-center justify-between px-4 py-2 rounded-lg text-sm transition text-slate-400 hover:bg-slate-800 hover:text-white">
+                        <div class="flex items-center gap-3"><i class="fa-solid fa-prescription-bottle-medical text-emerald-400"></i> Sổ Kê Đơn</div>
+                        <span id="pc-badge-ke-don" class="bg-slate-800 text-slate-400 text-xs px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                    <button onclick="switchTab('otc')" id="pc-btn-otc" class="nav-btn-pc w-full flex items-center justify-between px-4 py-2 rounded-lg text-sm transition text-slate-400 hover:bg-slate-800 hover:text-white">
+                        <div class="flex items-center gap-3"><i class="fa-solid fa-pills text-sky-400"></i> Sổ Thuốc OTC</div>
+                        <span id="pc-badge-otc" class="bg-slate-800 text-slate-400 text-xs px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                    <button onclick="switchTab('kiem-soat')" id="pc-btn-kiem-soat" class="nav-btn-pc w-full flex items-center justify-between px-4 py-2 rounded-lg text-sm transition text-slate-400 hover:bg-slate-800 hover:text-white">
+                        <div class="flex items-center gap-3"><i class="fa-solid fa-triangle-exclamation text-amber-500"></i> Kiểm Soát Đặc Biệt</div>
+                        <span id="pc-badge-kiem-soat" class="bg-slate-800 text-slate-400 text-xs px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                    <button onclick="switchTab('thu-hoi')" id="pc-btn-thu-hoi" class="nav-btn-pc w-full flex items-center justify-between px-4 py-2 rounded-lg text-sm transition text-slate-400 hover:bg-slate-800 hover:text-white">
+                        <div class="flex items-center gap-3"><i class="fa-solid fa-arrow-rotate-left text-rose-500"></i> Thuốc Thu Hồi</div>
+                        <span id="pc-badge-thu-hoi" class="bg-slate-800 text-slate-400 text-xs px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                    <button onclick="switchTab('het-han')" id="pc-btn-het-han" class="nav-btn-pc w-full flex items-center justify-between px-4 py-2 rounded-lg text-sm transition text-slate-400 hover:bg-slate-800 hover:text-white">
+                        <div class="flex items-center gap-3"><i class="fa-solid fa-hourglass-end text-violet-400"></i> Hết Hạn / Chờ Hủy</div>
+                        <span id="pc-badge-het-han" class="bg-slate-800 text-slate-400 text-xs px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                </nav>
+            </div>
+            <div class="p-4 border-t border-slate-800 text-[11px] text-slate-500 text-center">PharmaHD &copy; 2026</div>
+        </div>
+
+        <div class="flex-1 flex flex-col overflow-hidden w-full">
+            <header class="bg-white border-b border-slate-200 h-14 md:h-16 flex items-center justify-between px-4 md:px-6 z-10 shrink-0">
+                <div class="flex items-center gap-2">
+                    <div class="bg-blue-600 p-1.5 rounded text-white md:hidden shadow-sm">
+                        <i class="fa-solid fa-file-medical text-md"></i>
+                    </div>
+                    <span id="current-page-title" class="font-bold text-md md:text-lg text-slate-800 truncate">PharmaHD Dashboard</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
+                    <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="font-medium hidden sm:inline">Hệ thống xử lý văn bản y tế số hóa</span>
+                    <span class="font-medium sm:hidden">Online</span>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-y-auto p-3 md:p-6 custom-scrollbar bg-slate-50">
+                
+                <div id="tab-dashboard" class="tab-content space-y-4 md:space-y-6">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+                        <div onclick="openQuickInspectModal('keDon')" class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm hover:border-emerald-500 hover:shadow transition cursor-pointer group">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Thuốc Kê Đơn</span>
+                                <div class="bg-emerald-50 text-emerald-600 p-1.5 rounded-lg group-hover:bg-emerald-500 group-hover:text-white transition">
+                                    <i class="fa-solid fa-prescription-bottle-medical text-xs"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline gap-1.5">
+                                <span id="inspect-count-keDon" class="text-xl font-bold text-slate-900">0</span>
+                                <span class="text-[10px] text-slate-400">mục</span>
+                            </div>
+                            <span class="text-[10px] text-emerald-600 font-medium block mt-1.5"><i class="fa-solid fa-magnifying-glass"></i> Bấm kiểm tra nhanh</span>
+                        </div>
+
+                        <div onclick="openQuickInspectModal('otc')" class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm hover:border-sky-500 hover:shadow transition cursor-pointer group">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Thuốc OTC</span>
+                                <div class="bg-sky-50 text-sky-600 p-1.5 rounded-lg group-hover:bg-sky-500 group-hover:text-white transition">
+                                    <i class="fa-solid fa-pills text-xs"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline gap-1.5">
+                                <span id="inspect-count-otc" class="text-xl font-bold text-slate-900">0</span>
+                                <span class="text-[10px] text-slate-400">mục</span>
+                            </div>
+                            <span class="text-[10px] text-sky-600 font-medium block mt-1.5"><i class="fa-solid fa-magnifying-glass"></i> Bấm kiểm tra nhanh</span>
+                        </div>
+
+                        <div onclick="openQuickInspectModal('kiemSoat')" class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm hover:border-amber-500 hover:shadow transition cursor-pointer group">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Kiểm Soát ĐB</span>
+                                <div class="bg-amber-50 text-amber-600 p-1.5 rounded-lg group-hover:bg-amber-500 group-hover:text-white transition">
+                                    <i class="fa-solid fa-triangle-exclamation text-xs"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline gap-1.5">
+                                <span id="inspect-count-kiemSoat" class="text-xl font-bold text-slate-900">0</span>
+                                <span class="text-[10px] text-slate-400">mục</span>
+                            </div>
+                            <span class="text-[10px] text-amber-600 font-medium block mt-1.5"><i class="fa-solid fa-magnifying-glass"></i> Bấm kiểm tra nhanh</span>
+                        </div>
+
+                        <div onclick="openQuickInspectModal('hetHan')" class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm hover:border-violet-500 hover:shadow transition cursor-pointer group">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Hết Hạn / Hủy</span>
+                                <div class="bg-violet-50 text-violet-600 p-1.5 rounded-lg group-hover:bg-violet-500 group-hover:text-white transition">
+                                    <i class="fa-solid fa-hourglass-end text-xs"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline gap-1.5">
+                                <span id="inspect-count-hetHan" class="text-xl font-bold text-slate-900">0</span>
+                                <span class="text-[10px] text-slate-400">mục</span>
+                            </div>
+                            <span class="text-[10px] text-violet-600 font-medium block mt-1.5"><i class="fa-solid fa-magnifying-glass"></i> Bấm kiểm tra nhanh</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+                        
+                        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-semibold text-sm md:text-base text-slate-900 mb-1 flex items-center gap-2">
+                                    <i class="fa-solid fa-wand-magic-sparkles text-blue-500"></i> Trợ Lý Số Hóa Đơn Thuốc
+                                </h3>
+                                <p class="text-xs text-slate-500 mb-4">Tải ảnh đơn thuốc hoặc sao chép đoạn văn bản chữ OCR vào khung phía dưới.</p>
+                                
+                                <div class="bg-slate-100 p-1 rounded-lg flex mb-4 text-xs font-medium">
+                                    <button onclick="setScanMode('paper')" id="mode-paper" class="w-1/2 py-1.5 text-center rounded-md transition bg-white text-slate-800 shadow-sm">Đơn Giấy Thường</button>
+                                    <button onclick="setScanMode('screenshot')" id="mode-screenshot" class="w-1/2 py-1.5 text-center rounded-md transition text-slate-500 hover:text-slate-800">Ảnh Chụp Màn Hình</button>
+                                </div>
+
+                                <div onclick="openCameraSelection()" class="border-2 border-dashed border-slate-300 rounded-xl p-5 text-center hover:border-blue-500 transition cursor-pointer bg-slate-50/50 relative overflow-hidden group min-h-[140px] flex flex-col justify-center items-center" id="drop-zone">
+                                    <input type="file" id="file-camera-input" accept="image/*" class="hidden" onchange="handleRealImageUpload(event)">
+                                    
+                                    <div id="drop-zone-default" class="space-y-1">
+                                        <i class="fa-solid fa-camera text-2xl text-slate-400 mb-1 block group-hover:text-blue-500 transition" id="upload-icon"></i>
+                                        <p class="text-xs font-semibold text-slate-700" id="upload-text">Nhấn để Máy ảnh / Thư viện ảnh</p>
+                                        <p class="text-[10px] text-slate-400">Nhận diện cấu trúc ký tự thông minh</p>
+                                    </div>
+
+                                    <div id="drop-zone-preview" class="hidden w-full flex flex-col items-center gap-1.5">
+                                        <img id="image-preview" src="" alt="Preview" class="max-h-28 rounded-lg object-contain border border-slate-200 shadow-sm">
+                                        <p class="text-[10px] text-blue-600 font-medium bg-blue-50 px-2 py-0.5 rounded-full"><i class="fa-solid fa-rotate"></i> Đổi hình khác</p>
+                                    </div>
+                                </div>
+
+                                <div class="mt-4">
+                                    <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1.5">Chuỗi văn bản đơn thuốc / Kết quả OCR</label>
+                                    <textarea id="simulated-ocr-text" rows="5" placeholder="Nhập hoặc dán văn bản đơn thuốc vào đây hoặc tải ảnh để quét tự động...&#10;Ví dụ:&#10;Bệnh nhân: Nguyễn Thị Bình&#10;1. Augmentin 1g - 14 viên&#10;2. Panadol Ef 500mg - 10 viên" class="w-full border border-slate-200 p-2.5 rounded-lg text-xs focus:outline-none focus:border-blue-500 bg-slate-50 custom-scrollbar font-mono leading-relaxed"></textarea>
+                                </div>
+
+                                <button onclick="processInputText()" class="mt-3 w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-2 rounded-lg shadow transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-brain"></i> Tiến hành Trích xuất dữ liệu y tế
+                                </button>
+                            </div>
+
+                            <div id="ai-loading" class="hidden mt-4 p-3 bg-blue-50 border border-blue-100 rounded-xl space-y-1.5">
+                                <div class="flex items-center gap-2 text-xs font-bold text-blue-700">
+                                    <i class="fa-solid fa-circle-notch animate-spin"></i>
+                                    <span id="loading-status-text">PharmaHD Engine đang chuẩn bị dữ liệu ảnh...</span>
+                                </div>
+                                <div class="w-full bg-blue-200 h-1 rounded-full overflow-hidden">
+                                    <div id="loading-progress-bar" class="bg-blue-600 h-full w-0 rounded-full transition-all duration-150"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm lg:col-span-2 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-3">
+                                    <h3 class="font-semibold text-sm md:text-base text-slate-900 flex items-center gap-2">
+                                        <i class="fa-solid fa-rectangle-list text-emerald-500"></i> Thông Tin Nhận Diện Trích Xuất
+                                    </h3>
+                                    <span id="status-tag" class="text-[11px] px-2 py-0.5 font-medium bg-slate-100 text-slate-500 rounded-full">Trống</span>
+                                </div>
+
+                                <div class="space-y-3">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-slate-400 uppercase mb-0.5">Tên bệnh nhân bóc tách</label>
+                                            <input type="text" id="patient-name" placeholder="Chưa bóc tách được họ tên" class="w-full border border-blue-200 px-3 py-1.5 rounded-lg text-sm bg-blue-50/40 font-bold text-blue-900 focus:outline-none focus:border-blue-500">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-slate-400 uppercase mb-0.5">Ngày số hóa đơn</label>
+                                            <input type="text" id="prescription-date" placeholder="Chưa có dữ liệu" class="w-full border border-slate-200 px-3 py-1.5 rounded-lg text-sm bg-slate-50 text-slate-600 focus:outline-none" readonly>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Danh sách thuốc bóc tách (Phân loại tự động)</label>
+                                        <div class="border border-slate-200 rounded-lg overflow-x-auto custom-scrollbar">
+                                            <table class="w-full text-left text-xs min-w-[400px]">
+                                                <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                                                    <tr>
+                                                        <th class="p-2.5">Tên thuốc & Hàm lượng</th>
+                                                        <th class="p-2.5 w-24">Số lượng</th>
+                                                        <th class="p-2.5 w-40">Phân loại đề xuất</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="extracted-drugs-list" class="divide-y divide-slate-100 text-slate-700">
+                                                    <tr>
+                                                        <td colspan="3" class="p-6 text-center text-slate-400 italic">Chưa có dữ liệu. Hãy nhập văn bản chữ hoặc tải ảnh đơn thuốc để phân tích cú pháp.</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end gap-2">
+                                <button onclick="resetScanner()" class="px-3 py-1.5 text-xs font-medium text-slate-500 hover:bg-slate-100 rounded-lg transition">Xóa dữ liệu</button>
+                                <button onclick="saveScannedData()" id="btn-save-scan" class="px-4 py-1.5 text-xs font-medium bg-blue-600 text-white rounded-lg opacity-50 cursor-not-allowed transition" disabled>Xác nhận & Ghi Sổ Sách</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                            <h4 class="font-semibold text-xs md:text-sm text-slate-900 mb-2.5 flex items-center gap-2"><i class="fa-solid fa-circle-minus text-rose-500"></i> Ghi nhận Thuốc Thu Hồi / Đình Chỉ</h4>
+                            <form id="form-thu-hoi" onsubmit="handleManualAdd(event, 'thu-hoi')" class="space-y-2">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <input type="text" placeholder="Tên thuốc, số lô..." required id="th-name" class="border border-slate-200 px-3 py-1.5 rounded-lg text-xs focus:outline-none focus:border-rose-500">
+                                    <input type="text" placeholder="Lý do thu hồi..." required id="th-reason" class="border border-slate-200 px-3 py-1.5 rounded-lg text-xs focus:outline-none focus:border-rose-500">
+                                </div>
+                                <button class="w-full bg-rose-600 text-white text-xs font-semibold py-1.5 rounded-lg hover:bg-rose-700 transition">Ghi vào sổ thu hồi</button>
+                            </form>
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                            <h4 class="font-semibold text-xs md:text-sm text-slate-900 mb-2.5 flex items-center gap-2"><i class="fa-solid fa-hourglass-half text-violet-500"></i> Khai báo Thuốc Hết Hạn / Hủy bỏ</h4>
+                            <form id="form-het-han" onsubmit="handleManualAdd(event, 'het-han')" class="space-y-2">
+                                <div class="grid grid-cols-3 gap-2">
+                                    <input type="text" placeholder="Tên thuốc" required id="hh-name" class="border border-slate-200 px-2 py-1.5 rounded-lg text-xs focus:outline-none focus:border-violet-500">
+                                    <input type="text" placeholder="Số lượng tồn" required id="hh-qty" class="border border-slate-200 px-2 py-1.5 rounded-lg text-xs focus:outline-none focus:border-violet-500">
+                                    <input type="date" required id="hh-date" class="border border-slate-200 px-1 py-1.5 rounded-lg text-xs focus:outline-none focus:border-violet-500">
+                                </div>
+                                <button class="w-full bg-violet-600 text-white text-xs font-semibold py-1.5 rounded-lg hover:bg-violet-700 transition">Khai báo chờ xử lý</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-ledgers" class="tab-content hidden bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+                    <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/50">
+                        <div>
+                            <h3 id="ledger-title" class="font-bold text-slate-900 text-sm md:text-base">Sổ quản lý</h3>
+                            <p id="ledger-desc" class="text-[11px] text-slate-500">Dữ liệu lưu trữ nội bộ đồng bộ thời gian thực.</p>
+                        </div>
+                        <button onclick="clearCurrentLedger()" class="text-xs text-rose-500 font-medium border border-rose-200 px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 transition self-start sm:self-center">Xóa sổ này</button>
+                    </div>
+                    <div class="overflow-x-auto custom-scrollbar w-full">
+                        <table class="w-full text-left text-xs whitespace-nowrap min-w-[600px]">
+                            <thead id="ledger-th" class="bg-slate-100 text-slate-600 font-semibold uppercase border-b border-slate-200"></thead>
+                            <tbody id="ledger-tb" class="divide-y divide-slate-200 text-slate-700"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+
+        <div class="fixed bottom-0 left-0 right-0 bg-slate-900 text-white border-t border-slate-800 flex justify-around items-center h-16 md:hidden z-30 px-2">
+            <button onclick="switchTab('dashboard')" id="mo-btn-dashboard" class="nav-btn-mo flex flex-col items-center justify-center flex-1 py-1 text-blue-400">
+                <i class="fa-solid fa-laptop-medical text-lg"></i>
+                <span class="text-[9px] mt-0.5 truncate">PharmaHD</span>
+            </button>
+            <button onclick="switchTab('ke-don')" id="mo-btn-ke-don" class="nav-btn-mo flex flex-col items-center justify-center flex-1 py-1 text-slate-400 relative">
+                <i class="fa-solid fa-prescription-bottle-medical text-lg text-emerald-400"></i>
+                <span class="text-[9px] mt-0.5 truncate">Kê Đơn</span>
+                <span id="mo-badge-ke-don" class="absolute top-0 right-3 bg-blue-600 text-[9px] px-1 rounded-full scale-90">0</span>
+            </button>
+            <button onclick="switchTab('otc')" id="mo-btn-otc" class="nav-btn-mo flex flex-col items-center justify-center flex-1 py-1 text-slate-400 relative">
+                <i class="fa-solid fa-pills text-lg text-sky-400"></i>
+                <span class="text-[9px] mt-0.5 truncate">OTC</span>
+                <span id="mo-badge-otc" class="absolute top-0 right-3 bg-blue-600 text-[9px] px-1 rounded-full scale-90">0</span>
+            </button>
+            <button onclick="switchTab('kiem-soat')" id="mo-btn-kiem-soat" class="nav-btn-mo flex flex-col items-center justify-center flex-1 py-1 text-slate-400 relative">
+                <i class="fa-solid fa-triangle-exclamation text-lg text-amber-500"></i>
+                <span class="text-[9px] mt-0.5 truncate">Kiểm Soát</span>
+                <span id="mo-badge-kiem-soat" class="absolute top-0 right-2 bg-blue-600 text-[9px] px-1 rounded-full scale-90">0</span>
+            </button>
+            <button onclick="switchTab('thu-hoi')" id="mo-btn-thu-hoi" class="nav-btn-mo flex flex-col items-center justify-center flex-1 py-1 text-slate-400 relative">
+                <i class="fa-solid fa-arrow-rotate-left text-lg text-rose-500"></i>
+                <span class="text-[9px] mt-0.5 truncate">Thu Hồi</span>
+                <span id="mo-badge-thu-hoi" class="absolute top-0 right-3 bg-blue-600 text-[9px] px-1 rounded-full scale-90">0</span>
+            </button>
+            <button onclick="switchTab('het-han')" id="mo-btn-het-han" class="nav-btn-mo flex flex-col items-center justify-center flex-1 py-1 text-slate-400 relative">
+                <i class="fa-solid fa-hourglass-end text-lg text-violet-400"></i>
+                <span class="text-[9px] mt-0.5 truncate">Hết Hạn</span>
+                <span id="mo-badge-het-han" class="absolute top-0 right-3 bg-blue-600 text-[9px] px-1 rounded-full scale-90">0</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-20 md:bottom-5 right-5 transform translate-y-20 opacity-0 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-2xl transition-all duration-300 flex items-center gap-2 z-50">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-msg">Thành công!</span>
+    </div>
+
+    <div id="upload-choice-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-4 border border-slate-100">
+            <div class="flex justify-between items-center">
+                <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-photo-film text-blue-500"></i> Tùy chọn nguồn ảnh đơn thuốc
+                </h4>
+                <button onclick="closeChoiceModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="grid grid-cols-1 gap-2.5">
+                <button onclick="triggerCameraCapture()" class="flex items-center gap-3 p-3 border border-slate-200 rounded-xl hover:border-blue-500 hover:bg-blue-50/30 transition text-left w-full">
+                    <div class="bg-blue-100 text-blue-600 p-2.5 rounded-lg"><i class="fa-solid fa-camera text-lg"></i></div>
+                    <div>
+                        <div class="font-semibold text-xs text-slate-800">Chụp ảnh camera trực tiếp</div>
+                        <div class="text-[10px] text-slate-400">Kích hoạt ống kính hệ thống để quét trực tiếp</div>
+                    </div>
+                </button>
+                <button onclick="triggerGalleryUpload()" class="flex items-center gap-3 p-3 border border-slate-200 rounded-xl hover:border-blue-500 hover:bg-blue-50/30 transition text-left w-full">
+                    <div class="bg-emerald-100 text-emerald-600 p-2.5 rounded-lg"><i class="fa-solid fa-images text-lg"></i></div>
+                    <div>
+                        <div class="font-semibold text-xs text-slate-800">Chọn ảnh có sẵn / Ảnh màn hình</div>
+                        <div class="text-[10px] text-slate-400">Tải tệp tin ảnh từ album hoặc bộ nhớ thiết bị</div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="camera-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex flex-col items-center justify-center p-4">
+        <div class="bg-slate-900 rounded-2xl overflow-hidden max-w-md w-full relative flex flex-col shadow-2xl border border-slate-800">
+            <div class="p-4 border-b border-slate-800 flex justify-between items-center text-white">
+                <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-video text-red-500 animate-pulse"></i> Camera Đang Hoạt Động</h3>
+                <button onclick="closeCamera()" class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="relative bg-black aspect-[4/3] flex items-center justify-center overflow-hidden">
+                <video id="webcam-video" autoplay playsinline class="w-full h-full object-cover"></video>
+                <canvas id="webcam-canvas" class="hidden"></canvas>
+            </div>
+            <div class="p-4 flex justify-end gap-3 bg-slate-950">
+                <button onclick="closeCamera()" class="px-4 py-2 border border-slate-700 text-slate-300 rounded-xl hover:bg-slate-800 text-xs font-semibold transition">Hủy bỏ</button>
+                <button onclick="captureSnapshot()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded-xl shadow-lg flex items-center gap-2 text-xs transition">
+                    <i class="fa-solid fa-camera"></i> Bấm Chụp Đơn thuốc
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="quick-inspect-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-xl w-full p-5 flex flex-col max-h-[80vh] border border-slate-100">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-3">
+                <h4 id="inspect-modal-title" class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass text-blue-600"></i> Kiểm Tra Danh Mục Thuốc
+                </h4>
+                <button onclick="closeQuickInspectModal()" class="text-slate-400 hover:text-slate-600 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="inspect-modal-body" class="flex-1 overflow-y-auto custom-scrollbar pr-1"></div>
+            <div class="pt-3 border-t border-slate-100 mt-3 flex justify-end">
+                <button onclick="closeQuickInspectModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-1.5 rounded-lg text-xs transition">Đóng cửa sổ</button>
+            </div>
+        </div>
+    </div>
+
+        <script>
+        // Khởi tạo cơ sở dữ liệu nội bộ từ LocalStorage
+        let db = {
+            keDon: JSON.parse(localStorage.getItem('ph_keDon')) || [],
+            otc: JSON.parse(localStorage.getItem('ph_otc')) || [],
+            kiemSoat: JSON.parse(localStorage.getItem('ph_kiemSoat')) || [],
+            thuHoi: JSON.parse(localStorage.getItem('ph_thuHoi')) || [],
+            hetHan: JSON.parse(localStorage.getItem('ph_hetHan')) || []
+        };
+
+        let currentActiveTab = 'dashboard';
+        let currentScanMode = 'paper';
+        let currentScannedResultData = null;
+        let cameraStream = null;
+        let currentUploadedImageSrc = null;
+        // Khởi tạo từ điển danh mục thuốc (Có thể bổ sung thêm hàng nghìn loại thuốc khác)
+const danhMucThuocQuocGia = [
+    "augmentin", "amoxicillin", "cefixim", "ciprofloxacin", "cefuroxim", "paracetamol",
+    "panadol", "efferalgan", "hapacol", "alpha choay", "alphachymotrypsin", "medrol",
+    "omeprazol", "pantoprazol", "diazepam", "seduxen", "phenobarbital", "morphin",
+    "codein", "pseudoephedrine", "ibuprofen", "diclofenac", "meloxicam", "celecoxib",
+    "loratadin", "cetirizin", "fexofenadin", "salbutamol", "prednisolon", "dexamethason",
+    "azithromycin", "clarithromycin", "erythromycin", "levofloxacin", "metronidazol",
+    "vitamin c", "vitamin b1", "vitamin b6", "vitamin b12", "canxi", "calcium",
+    "magne b6", "kẽm", "zinc", "losartan", "amlodipin", "atorvastatin", "rosuvastatin",
+    "metformin", "gliclazid", "insulin", "bisoprolol", "captopril", "enalapril",
+    "natri clorid", "oresol", "berberin", "smecta", "domperidon", "omeprazole",
+    "klamentin", "zinnat", "tatanol", "decolgen", "tiffy", "rhumenol"
+];
+
+
+        window.onload = function() {
+            updateBadges();
+            updateInspectCounters();
+        };
+
+        // --- Cập nhật số liệu giao diện ---
+        function updateBadges() {
+            const keys = ['ke-don', 'otc', 'kiem-soat', 'thu-hoi', 'het-han'];
+            const dataKeys = ['keDon', 'otc', 'kiemSoat', 'thuHoi', 'hetHan'];
+            keys.forEach((key, i) => {
+                const count = db[dataKeys[i]].length;
+                const pcBadge = document.getElementById(`pc-badge-${key}`);
+                const moBadge = document.getElementById(`mo-badge-${key}`);
+                if(pcBadge) pcBadge.innerText = count;
+                if(moBadge) moBadge.innerText = count;
+            });
+        }
+
+        function updateInspectCounters() {
+            if(document.getElementById('inspect-count-keDon')) document.getElementById('inspect-count-keDon').innerText = db.keDon.length;
+            if(document.getElementById('inspect-count-otc')) document.getElementById('inspect-count-otc').innerText = db.otc.length;
+            if(document.getElementById('inspect-count-kiemSoat')) document.getElementById('inspect-count-kiemSoat').innerText = db.kiemSoat.length;
+            if(document.getElementById('inspect-count-hetHan')) document.getElementById('inspect-count-hetHan').innerText = db.hetHan.length;
+        }
+
+        // --- Quản lý hiển thị Táp (Tabs) ---
+        function switchTab(tabId) {
+            currentActiveTab = tabId;
+            const dashboard = document.getElementById('tab-dashboard');
+            const ledgers = document.getElementById('tab-ledgers');
+            
+            if (tabId === 'dashboard') {
+                dashboard.classList.remove('hidden');
+                ledgers.classList.add('hidden');
+                document.getElementById('current-page-title').innerText = "PharmaHD Dashboard";
+            } else {
+                dashboard.classList.add('hidden');
+                ledgers.classList.remove('hidden');
+                renderLedgerTable(tabId);
+            }
+
+            document.querySelectorAll('.nav-btn-pc').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('text-slate-400', 'hover:bg-slate-800', 'hover:text-white');
+            });
+            const activePcBtn = document.getElementById(`pc-btn-${tabId}`);
+            if(activePcBtn) {
+                activePcBtn.classList.remove('text-slate-400', 'hover:bg-slate-800', 'hover:text-white');
+                activePcBtn.classList.add('bg-blue-600', 'text-white');
+            }
+
+            document.querySelectorAll('.nav-btn-mo').forEach(btn => btn.classList.remove('text-blue-400'));
+            const activeMoBtn = document.getElementById(`mo-btn-${tabId}`);
+            if(activeMoBtn) activeMoBtn.classList.add('text-blue-400');
+        }
+
+        // --- XỬ LÝ ẢNH & CAMERA ---
+        function openCameraSelection() {
+            document.getElementById('upload-choice-modal').classList.remove('hidden');
+        }
+
+        function closeChoiceModal() {
+            document.getElementById('upload-choice-modal').classList.add('hidden');
+        }
+
+        function triggerGalleryUpload() {
+            closeChoiceModal();
+            document.getElementById('file-camera-input').click();
+        }
+
+        function handleRealImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentUploadedImageSrc = e.target.result;
+                    displayImagePreview(e.target.result);
+                    showToast("Đã tải ảnh lên thành công! Hãy nhấn nút Trích xuất dữ liệu.", "success");
+                    document.getElementById('simulated-ocr-text').value = "[Ảnh đã sẵn sàng] Đang chờ kích hoạt trích xuất văn bản thực tế...";
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function triggerCameraCapture() {
+            closeChoiceModal();
+            const cameraModal = document.getElementById('camera-modal');
+            const video = document.getElementById('webcam-video');
+            cameraModal.classList.remove('hidden');
+
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+                    audio: false
+                });
+                video.srcObject = cameraStream;
+            } catch (error) {
+                console.error("Không thể truy cập Camera:", error);
+                showToast("Không thể khởi động Camera. Vui lòng cấp quyền truy cập!", "error");
+                closeCamera();
+            }
+        }
+
+        function captureSnapshot() {
+            const video = document.getElementById('webcam-video');
+            const canvas = document.getElementById('webcam-canvas');
+            if (!video.srcObject) return;
+
+            const context = canvas.getContext('2d');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            const dataUrl = canvas.toDataURL('image/jpeg');
+            currentUploadedImageSrc = dataUrl;
+            displayImagePreview(dataUrl);
+            
+            closeCamera();
+            showToast("Đã chụp đơn thuốc! Hãy nhấn nút Trích xuất dữ liệu.", "success");
+            document.getElementById('simulated-ocr-text').value = "[Ảnh chụp Camera] Đang chờ kích hoạt trích xuất văn bản thực tế...";
+        }
+
+        function closeCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+            }
+            document.getElementById('camera-modal').classList.add('hidden');
+        }
+
+        function displayImagePreview(srcData) {
+            document.getElementById('image-preview').src = srcData;
+            document.getElementById('drop-zone-default').classList.add('hidden');
+            document.getElementById('drop-zone-preview').classList.remove('hidden');
+        }
+
+        function setScanMode(mode) {
+            currentScanMode = mode;
+            const paperBtn = document.getElementById('mode-paper');
+            const screenBtn = document.getElementById('mode-screenshot');
+            if(mode === 'paper') {
+                paperBtn.className = "w-1/2 py-1.5 text-center rounded-md transition bg-white text-slate-800 shadow-sm";
+                screenBtn.className = "w-1/2 py-1.5 text-center rounded-md transition text-slate-500 hover:text-slate-800";
+            } else {
+                screenBtn.className = "w-1/2 py-1.5 text-center rounded-md transition bg-white text-slate-800 shadow-sm";
+                paperBtn.className = "w-1/2 py-1.5 text-center rounded-md transition text-slate-500 hover:text-slate-800";
+            }
+        }
+
+               // --- XỬ LÝ NHẬN DIỆN CHỮ OCR THỰC TẾ VÀ PHÂN LOẠI THUỐC ---
+async function processInputText() {
+    const textarea = document.getElementById('simulated-ocr-text');
+    const loading = document.getElementById('ai-loading');
+    const statusText = document.getElementById('loading-status-text');
+    const progressBar = document.getElementById('loading-progress-bar');
+    
+    let textToParse = textarea.value.trim();
+
+    if (currentUploadedImageSrc) {
+        loading.classList.remove('hidden');
+        statusText.innerText = "Đang khởi tạo công cụ quét ảnh (OCR)...";
+        progressBar.style.width = "10%";
+
+        try {
+            const result = await Tesseract.recognize(currentUploadedImageSrc, 'vie+eng', {
+                logger: m => {
+                    if (m.status === 'recognizing') {
+                        const pct = Math.round(m.progress * 100);
+                        statusText.innerText = `Đang đọc quét đơn thuốc: ${pct}%`;
+                        progressBar.style.width = `${pct}%`;
+                    }
+                }
+            });
+            textToParse = result.data.text;
+            textarea.value = textToParse;
+        } catch (error) {
+            console.error("Lỗi trích xuất OCR:", error);
+            showToast("Không thể bóc tách chữ từ ảnh. Vui lòng dán/nhập tay văn bản!", "error");
+            loading.classList.add('hidden');
+            return;
+        }
+    }
+
+    if (!textToParse || textToParse.startsWith("[Ảnh đã sẵn sàng]") || textToParse.startsWith("[Ảnh chụp Camera]")) {
+        showToast("Vui lòng nhập văn bản đơn thuốc hoặc tải ảnh đơn thuốc rõ chữ lên!", "error");
+        loading.classList.add('hidden');
+        return;
+    }
+
+    statusText.innerText = "PharmaHD Engine đang phân tích cú pháp y tế...";
+    progressBar.style.width = "95%";
+
+    setTimeout(() => {
+        loading.classList.add('hidden');
+        progressBar.style.width = "0%";
+        
+        // 1. Tách tên bệnh nhân (Đã sửa lỗi dính chữ NS)
+        let patientName = "Không rõ họ tên";
+        const nameMatch = textToParse.match(/(?:Bệnh nhân|Họ tên|BN|Tên BN|Bệnh nhân\s*:)[:\s]+([^\n\r\t\d]+)/i);
+        if (nameMatch) {
+            patientName = nameMatch[1].trim();
+            // Cắt sạch các từ khóa dính phía sau tên
+            patientName = patientName.replace(/\s+(NS|Năm sinh|Tuổi|Giới tính|Phái|Địa chỉ|SĐT|Chẩn|Ngày|Mã).*/i, '').trim();
+            patientName = patientName.replace(/[:\-]+$/, '').trim(); 
+        }
+
+        const lines = textToParse.split('\n');
+        let drugs = [];
+
+        lines.forEach(line => {
+            let trimmedLine = line.trim();
+            if (!trimmedLine) return;
+            
+            const lowerLine = trimmedLine.toLowerCase();
+
+            // =========================================================================
+            // BỘ LỌC ĐEN (BLACKLIST): Loại bỏ ngay các dòng chứa từ khóa hành chính
+            // =========================================================================
+            if (
+                lowerLine.includes("sở y tế") || lowerLine.includes("so y te") ||
+                lowerLine.includes("bệnh viện") || lowerLine.includes("benh vien") ||
+                lowerLine.includes("chẩn đoán") || lowerLine.includes("chan doan") || lowerLine.includes("chin doan") ||
+                lowerLine.includes("địa chỉ") || lowerLine.includes("mã y tế") ||
+                lowerLine.includes("lời dặn") || lowerLine.includes("tái khám") ||
+                lowerLine.includes("tổng loại") || lowerLine.includes("tuổi") ||
+                lowerLine.includes("ms:") || lowerLine.includes("số đt") || lowerLine.includes("đối tượng") ||
+                /^(ngày|sáng|trưa|chiều|tối|uống|chia|trước ăn|sau ăn)/i.test(lowerLine) ||
+                /^số\s*:/i.test(lowerLine) // Chặn dòng "Số: 1410101110"
+            ) {
+                return;
+            }
+
+            // Dọn dẹp số thứ tự đầu dòng (ví dụ: "1.", "2)")
+            let cleanLine = trimmedLine.replace(/^[\d\.\)\-]+\s*/, '').trim();
+            if (!cleanLine) return;
+
+            let name = cleanLine;
+            let qty = "";
+
+            // =========================================================================
+            // NHẬN DIỆN CẤU TRÚC THUỐC: Bắt buộc phải có "SL: xx" hoặc "xx viên"
+            // =========================================================================
+            const explicitQtyRegex = /(?:SL|Số lượng|Slg)\s*[:\-\.]*\s*(\d+)/i;
+            const implicitQtyRegex = /(\d+)\s*(viên|v|vỉ|hộp|chai|lọ|ống|gói)$/i;
+
+            let match = cleanLine.match(explicitQtyRegex);
+            if (match) {
+                qty = match[1];
+                name = cleanLine.substring(0, match.index).trim();
+            } else {
+                match = cleanLine.match(implicitQtyRegex);
+                if (match) {
+                    qty = match[1];
+                    name = cleanLine.substring(0, match.index).trim();
+                } else {
+                    return; // Bỏ qua nếu dòng này không có cấu trúc khai báo số lượng thuốc
+                }
+            }
+
+            // Dọn dẹp rác sau khi tách tên (VD: xóa đoạn "Viên - Uống" bị thừa)
+            name = name.replace(/(viên\s*-\s*uống|viên\s*uống|viên|uống|ngày|lần).*$/i, '').trim();
+            name = name.replace(/[\s\-\:xX*\/,;._+]+$/, '').trim();
+
+            if (name.length < 3 || /^\d+$/.test(name)) return;
+
+            // 3. Phân loại nhóm sổ sách tự động (Dựa trên từ khóa kháng sinh/hướng thần)
+            let type = "otc"; 
+            const lowerCleanName = name.toLowerCase();
+            if (/(augmentin|amoxicillin|cefixim|ciprofloxacin|cefuroxim|azithromycin|clarithromycin|cefetamet|bacizim)/i.test(lowerCleanName) || lowerLine.includes("kê đơn") || lowerLine.includes("rx")) {
+                type = "keDon";
+            } 
+            else if (/(diazepam|seduxen|phenobarbital|morphin|codein|pseudoephedrine)/i.test(lowerCleanName) || lowerLine.includes("kiểm soát")) {
+                type = "kiemSoat";
+            }
+
+            drugs.push({ name, qty, type });
+        });
+
+        if(drugs.length === 0) {
+            showToast("Không bóc tách được danh mục thuốc hợp lệ. Hãy kiểm tra lại ảnh hoặc nhập văn bản danh sách thuốc cụ thể!", "error");
+            document.getElementById('extracted-drugs-list').innerHTML = `
+                <tr>
+                    <td colspan="3" class="p-6 text-center text-slate-400 italic">Không tìm thấy thuốc hợp lệ từ văn bản quét. Hãy kiểm tra lại.</td>
+                </tr>
+            `;
+            return;
+        }
+
+        currentScannedResultData = {
+            patientName,
+            date: new Date().toLocaleDateString('vi-VN') + ' ' + new Date().toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'}),
+            drugs
+        };
+
+        // Cập nhật lên UI
+        document.getElementById('patient-name').value = currentScannedResultData.patientName;
+        document.getElementById('prescription-date').value = currentScannedResultData.date;
+        document.getElementById('status-tag').innerText = "Đã phân tích";
+        document.getElementById('status-tag').className = "text-[11px] px-2 py-0.5 font-medium bg-emerald-100 text-emerald-700 rounded-full";
+
+        const tbody = document.getElementById('extracted-drugs-list');
+        tbody.innerHTML = "";
+        
+        currentScannedResultData.drugs.forEach((drug, idx) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="p-2.5 font-medium text-slate-800">${drug.name}</td>
+                <td class="p-2.5 font-semibold text-blue-600">${drug.qty} viên</td>
+                <td class="p-2.5">
+                    <select onchange="updateDrugType(${idx}, this.value)" class="border border-slate-200 rounded px-1.5 py-1 text-xs focus:outline-none focus:border-blue-500 bg-white">
+                        <option value="otc" ${drug.type === 'otc' ? 'selected' : ''}>Sổ Thuốc OTC</option>
+                        <option value="keDon" ${drug.type === 'keDon' ? 'selected' : ''}>Sổ Kê Đơn</option>
+                        <option value="kiemSoat" ${drug.type === 'kiemSoat' ? 'selected' : ''}>Kiểm Soát Đặc Biệt</option>
+                    </select>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        const saveBtn = document.getElementById('btn-save-scan');
+        saveBtn.disabled = false;
+        saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+        showToast("Bóc tách cấu trúc dữ liệu thành công!", "success");
+    }, 400);
+}
+
+
+
+
+        function updateDrugType(index, newType) {
+            if(currentScannedResultData && currentScannedResultData.drugs[index]) {
+                currentScannedResultData.drugs[index].type = newType;
+            }
+        }
+
+        function saveScannedData() {
+            if (!currentScannedResultData) return;
+
+            currentScannedResultData.drugs.forEach(drug => {
+                const item = {
+                    id: Date.now() + Math.random().toString(36).substr(2, 5),
+                    date: currentScannedResultData.date,
+                    patient: currentScannedResultData.patientName,
+                    drugName: drug.name,
+                    qty: drug.qty
+                };
+                db[drug.type].push(item);
+                localStorage.setItem(`ph_${drug.type}`, JSON.stringify(db[drug.type]));
+            });
+
+            showToast("Đã lưu thông tin thuốc vào các sổ sổ điện tử tương ứng!", "success");
+            resetScanner();
+            updateBadges();
+            updateInspectCounters();
+        }
+
+        function resetScanner() {
+            currentScannedResultData = null;
+            currentUploadedImageSrc = null;
+            document.getElementById('simulated-ocr-text').value = "";
+            document.getElementById('patient-name').value = "";
+            document.getElementById('prescription-date').value = "";
+            document.getElementById('file-camera-input').value = "";
+            document.getElementById('status-tag').innerText = "Trống";
+            document.getElementById('status-tag').className = "text-[11px] px-2 py-0.5 font-medium bg-slate-100 text-slate-500 rounded-full";
+            
+            document.getElementById('drop-zone-default').classList.remove('hidden');
+            document.getElementById('drop-zone-preview').classList.add('hidden');
+            document.getElementById('image-preview').src = "";
+
+            document.getElementById('extracted-drugs-list').innerHTML = `
+                <tr>
+                    <td colspan="3" class="p-6 text-center text-slate-400 italic">Chưa có dữ liệu. Hãy nhập văn bản chữ hoặc tải ảnh đơn thuốc để phân tích cú pháp.</td>
+                </tr>
+            `;
+
+            const saveBtn = document.getElementById('btn-save-scan');
+            saveBtn.disabled = true;
+            saveBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+
+        // --- GHI NHẬN THỦ CÔNG (THU HỒI / HẾT HẠN) ---
+        function handleManualAdd(event, mode) {
+            event.preventDefault();
+            if(mode === 'thu-hoi') {
+                const name = document.getElementById('th-name').value.trim();
+                const reason = document.getElementById('th-reason').value.trim();
+                const item = {
+                    id: Date.now().toString(),
+                    date: new Date().toLocaleDateString('vi-VN'),
+                    drugName: name,
+                    reason: reason
+                };
+                db.thuHoi.push(item);
+                localStorage.setItem('ph_thuHoi', JSON.stringify(db.thuHoi));
+                document.getElementById('form-thu-hoi').reset();
+                showToast("Đã ghi nhận thuốc thu hồi!", "success");
+            } else if(mode === 'het-han') {
+                const name = document.getElementById('hh-name').value.trim();
+                const qty = document.getElementById('hh-qty').value.trim();
+                const expDate = document.getElementById('hh-date').value;
+                const item = {
+                    id: Date.now().toString(),
+                    date: new Date().toLocaleDateString('vi-VN'),
+                    drugName: name,
+                    qty: qty,
+                    expDate: new Date(expDate).toLocaleDateString('vi-VN')
+                };
+                db.hetHan.push(item);
+                localStorage.setItem('ph_hetHan', JSON.stringify(db.hetHan));
+                document.getElementById('form-het-han').reset();
+                showToast("Đã khai báo thuốc hết hạn chờ hủy!", "success");
+            }
+            updateBadges();
+            updateInspectCounters();
+        }
+
+        // --- GIAO DIỆN XEM CHI TIẾT SỔ SÁCH (LEDGERS) ---
+        function renderLedgerTable(tabId) {
+            const titleMap = {
+                'ke-don': { title: 'Sổ Kê Đơn Điện Tử', desc: 'Danh sách chi tiết cấp phát thuốc theo đơn bác sĩ.', key: 'keDon' },
+                'otc': { title: 'Sổ Thuốc Không Kê Đơn (OTC)', desc: 'Theo dõi bán lẻ thuốc thông thường không bắt buộc đơn.', key: 'otc' },
+                'kiem-soat': { title: 'Sổ Thuốc Kiểm Soát Đặc Biệt', desc: 'Quản lý nghiêm ngặt thuốc gây nghiện, hướng thần, tiền chất.', key: 'kiemSoat' },
+                'thu-hoi': { title: 'Sổ Thuốc Thu Hồi / Đình Chỉ Lưu Hành', desc: 'Cập nhật danh mục thuốc lỗi lô, bị đình chỉ từ Cục Quản Lý Dược.', key: 'thuHoi' },
+                'het-han': { title: 'Sổ Theo Dõi Thuốc Hết Hạn / Chờ Hủy', desc: 'Biên bản thống kê kiểm kê thuốc hết hạn dùng cách ly tại kho.', key: 'hetHan' }
+            };
+
+            const target = titleMap[tabId];
+            document.getElementById('ledger-title').innerText = target.title;
+            document.getElementById('ledger-desc').innerText = target.desc;
+
+            const thead = document.getElementById('ledger-th');
+            const tbody = document.getElementById('ledger-tb');
+            thead.innerHTML = "";
+            tbody.innerHTML = "";
+
+            const records = db[target.key];
+
+            if(records.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-400 italic">Sổ sách trống. Chưa phát sinh dữ liệu lưu trữ.</td></tr>`;
+                return;
+            }
+
+            let thr = document.createElement('tr');
+            if(target.key === 'thuHoi') {
+                thr.innerHTML = `<th class="p-3">Ngày ghi</th><th class="p-3">Tên thuốc / Số lô</th><th class="p-3">Lý do thu hồi</th>`;
+            } else if(target.key === 'hetHan') {
+                thr.innerHTML = `<th class="p-3">Ngày khai báo</th><th class="p-3">Tên thuốc</th><th class="p-3">Số lượng tồn</th><th class="p-3">Hạn sử dụng</th>`;
+            } else {
+                thr.innerHTML = `<th class="p-3">Thời gian số hóa</th><th class="p-3">Tên bệnh nhân</th><th class="p-3">Tên thuốc cấp phát</th><th class="p-3">Số lượng</th>`;
+            }
+            thead.appendChild(thr);
+
+            records.forEach(r => {
+                let tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition";
+                if(target.key === 'thuHoi') {
+                    tr.innerHTML = `<td class="p-3 font-medium">${r.date}</td><td class="p-3 text-rose-600 font-semibold">${r.drugName}</td><td class="p-3">${r.reason}</td>`;
+                } else if(target.key === 'hetHan') {
+                    tr.innerHTML = `<td class="p-3 font-medium">${r.date}</td><td class="p-3 text-violet-600 font-semibold">${r.drugName}</td><td class="p-3">${r.qty} viên</td><td class="p-3 text-amber-600 font-medium">${r.expDate}</td>`;
+                } else {
+                    tr.innerHTML = `<td class="p-3 text-slate-400">${r.date}</td><td class="p-3 font-bold text-slate-800">${r.patient}</td><td class="p-3 font-medium text-blue-600">${r.drugName}</td><td class="p-3">${r.qty} viên</td>`;
+                }
+                tbody.appendChild(tr);
+            });
+        }
+
+        function clearCurrentLedger() {
+            const tabToKey = { 'ke-don': 'keDon', 'otc': 'otc', 'kiem-soat': 'kiemSoat', 'thu-hoi': 'thuHoi', 'het-han': 'hetHan' };
+            const dataKey = tabToKey[currentActiveTab];
+            if(dataKey && confirm("Bạn có chắc chắn muốn xóa sạch toàn bộ dữ liệu trong sổ sách này không?")) {
+                db[dataKey] = [];
+                localStorage.setItem(`ph_${dataKey}`, JSON.stringify(db[dataKey]));
+                showToast("Đã dọn dẹp sạch sổ sách dữ liệu!", "success");
+                renderLedgerTable(currentActiveTab);
+                updateBadges();
+                updateInspectCounters();
+            }
+        }
+
+        // --- KIỂM TRA NHANH DASHBOARD CARDS ---
+        function openQuickInspectModal(type) {
+            const modal = document.getElementById('quick-inspect-modal');
+            const title = document.getElementById('inspect-modal-title');
+            const body = document.getElementById('inspect-modal-body');
+            
+            const typeLabels = { keDon: 'Thuốc Kê Đơn', otc: 'Thuốc OTC', kiemSoat: 'Kiểm Soát Đặc Biệt', hetHan: 'Hết Hạn / Chờ Hủy' };
+            title.innerHTML = `<i class="fa-solid fa-magnifying-glass text-blue-600"></i> Xem nhanh: ${typeLabels[type]}`;
+            
+            const list = db[type];
+            if(list.length === 0) {
+                body.innerHTML = `<p class="text-xs text-slate-400 italic py-4 text-center">Không có mục nào trong danh sách hiện tại.</p>`;
+            } else {
+                let html = `<ul class="divide-y divide-slate-100 text-xs text-slate-700">`;
+                list.forEach((item) => {
+                    html += `
+                        <li class="py-2 flex justify-between items-center">
+                            <div>
+                                <span class="font-semibold text-slate-900">${item.drugName || item.name}</span>
+                                <span class="text-[10px] text-slate-400 block">${item.patient ? 'BN: ' + item.patient : 'Ngày: ' + item.date}</span>
+                            </div>
+                            <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">${item.qty || '1'} viên</span>
+                        </li>`;
+                });
+                html += `</ul>`;
+                body.innerHTML = html;
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeQuickInspectModal() {
+            document.getElementById('quick-inspect-modal').classList.add('hidden');
+        }
+
+        // --- TOAST THÔNG BÁO ---
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const msgSpan = document.getElementById('toast-msg');
+            const icon = document.getElementById('toast-icon');
+
+            msgSpan.innerText = message;
+            if(type === 'success') {
+                icon.className = "fa-solid fa-circle-check text-emerald-400";
+            } else {
+                icon.className = "fa-solid fa-circle-exclamation text-rose-400";
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+
+</body>
+</html>
